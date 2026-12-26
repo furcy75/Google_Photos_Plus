@@ -20,12 +20,52 @@
   const chkMerge = document.getElementById('chk-merge');
   const btnExport = document.getElementById('btn-export');
   const btnImport = document.getElementById('btn-import');
+  const btnCheckUpdate = document.getElementById('btn-check-update');
   const fileImport = document.getElementById('file-import');
   const backupStatus = document.getElementById('backup-status');
+  const appVersionEl = document.getElementById('app-version');
+  const updateBanner = document.getElementById('update-banner');
+  const updateText = document.getElementById('update-text');
+  const btnUpdateOpen = document.getElementById('btn-update-open');
+  const btnUpdateReload = document.getElementById('btn-update-reload');
 
   let currentAutoUrl = '';
   let currentBookmarkUrl = '';
   let currentPinUrl = '';
+  let latestReleaseUrl = 'https://github.com/furcy75/google-photos-plus/releases/latest';
+
+  if (appVersionEl && chrome.runtime && chrome.runtime.getManifest) {
+    appVersionEl.textContent = `v${chrome.runtime.getManifest().version}`;
+  }
+
+  function renderUpdateInfo(info) {
+    if (!info || !info.hasUpdate) {
+      updateBanner.classList.add('hidden');
+      return;
+    }
+    latestReleaseUrl = info.releaseUrl || latestReleaseUrl;
+    updateText.textContent = `🚀 Nouvelle version v${info.latestVersion} disponible !`;
+    updateBanner.classList.remove('hidden');
+  }
+
+  function checkUpdate(force = false) {
+    chrome.runtime.sendMessage({ type: 'TGP_CHECK_UPDATE', force }, (info) => {
+      if (chrome.runtime.lastError || !info) {
+        if (force) showStatus('Impossible de vérifier sur GitHub.', true);
+        return;
+      }
+      renderUpdateInfo(info);
+      if (force) {
+        if (info.error) {
+          showStatus('Erreur réseau lors de la vérification GitHub.', true);
+        } else if (info.hasUpdate) {
+          showStatus(`🚀 Version v${info.latestVersion} disponible ! Lancez « Mettre à jour » puis cliquez Recharger.`);
+        } else {
+          showStatus(`✅ Déjà à jour (v${info.currentVersion}).`);
+        }
+      }
+    });
+  }
 
   function formatDate(ts) {
     if (!ts) return '';
@@ -281,5 +321,12 @@
     reader.readAsText(file, 'utf-8');
   });
 
+  btnCheckUpdate.addEventListener('click', () => checkUpdate(true));
+  btnUpdateOpen.addEventListener('click', () => openUrl(latestReleaseUrl));
+  btnUpdateReload.addEventListener('click', () => {
+    chrome.runtime.sendMessage({ type: 'TGP_RELOAD_EXTENSION' }, () => window.close());
+  });
+
   renderPopup();
+  checkUpdate(false);
 })();

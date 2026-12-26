@@ -1,14 +1,18 @@
 {
   "manifest_version": 3,
   "name": "Google Photos Plus",
-  "version": "2.0.0",
-  "description": "Fast, minimalist photo triage for Google Photos on Windows & Linux: compact controls, 1-click delete, Verified banner, unverified filter, auto-resume & JSON backup.",
+  "version": "2.1.0",
+  "description": "Fast, minimalist photo triage for Google Photos on Windows & Linux: compact controls, 1-click delete, Verified banner, unverified filter, auto-resume, JSON backup & auto-update.",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
-    "https://photos.google.com/*"
+    "https://photos.google.com/*",
+    "https://api.github.com/repos/furcy75/google-photos-plus/*"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

@@ -3,6 +3,7 @@
 
   const STORAGE_KEY = 'tgp_state_v1';
   const VERIFIED_STORAGE_KEY = 'tgp_verified_v1';
+  const UPDATE_STORAGE_KEY = 'tgp_update_v1';
   const SYNC_STORAGE_KEY = 'tgp_sync_v1';
   const RESUME_SESSION_KEY = 'tgp_resume_attempt';
   const SESSION_TIMEOUT_MS = 4 * 60 * 60 * 1000;
@@ -32,12 +33,14 @@
       showDateInBar: true,
       showVerifiedBanner: true,
       showExtraControlsInBar: false,
+      autoCheckUpdates: true,
       hudMinimized: false
     }
   };
 
   let state = structuredClone(DEFAULT_STATE);
   let verifiedSet = new Set();
+  let updateInfo = null;
 
   let lastUrl = location.href;
   let currentPhotoDateText = '';
@@ -194,6 +197,7 @@
       showDateInBar: typeof rs.showDateInBar === 'boolean' ? rs.showDateInBar : true,
       showVerifiedBanner: typeof rs.showVerifiedBanner === 'boolean' ? rs.showVerifiedBanner : true,
       showExtraControlsInBar: typeof rs.showExtraControlsInBar === 'boolean' ? rs.showExtraControlsInBar : false,
+      autoCheckUpdates: typeof rs.autoCheckUpdates === 'boolean' ? rs.autoCheckUpdates : true,
       hudMinimized: typeof rs.hudMinimized === 'boolean' ? rs.hudMinimized : false
     };
 
@@ -208,12 +212,13 @@
   function loadState() {
     return new Promise((resolve) => {
       try {
-        chrome.storage.local.get([STORAGE_KEY, VERIFIED_STORAGE_KEY], (localRes) => {
+        chrome.storage.local.get([STORAGE_KEY, VERIFIED_STORAGE_KEY, UPDATE_STORAGE_KEY], (localRes) => {
           state = normalizeState(localRes ? localRes[STORAGE_KEY] : null);
           const rawVerified = localRes && Array.isArray(localRes[VERIFIED_STORAGE_KEY])
             ? localRes[VERIFIED_STORAGE_KEY]
             : [];
           verifiedSet = new Set(rawVerified);
+          updateInfo = localRes && localRes[UPDATE_STORAGE_KEY] ? localRes[UPDATE_STORAGE_KEY] : null;
 
           if (chrome.storage.sync) {
             chrome.storage.sync.get([SYNC_STORAGE_KEY], (syncRes) => {
@@ -864,6 +869,46 @@
     showToast('Compteur de session remis à zéro', 'info');
   }
 
+  // --- Vérification & rechargement des mises à jour ---
+
+  function requestUpdateCheck(force = false) {
+    try {
+      chrome.runtime.sendMessage({ type: 'TGP_CHECK_UPDATE', force }, (info) => {
+        if (chrome.runtime.lastError || !info) {
+          if (force) showToast('Impossible de joindre GitHub pour vérifier les mises à jour', 'warn', 2800);
+          return;
+        }
+        updateInfo = info;
+        updateHudValues();
+        if (panelOpen) renderPanel();
+        if (!isPhotoView(location.href)) renderResumeCard();
+
+        if (force) {
+          if (info.error) {
+            showToast('Erreur réseau lors de la vérification GitHub', 'warn', 2800);
+          } else if (info.hasUpdate) {
+            showToast(`🚀 Mise à jour v${info.latestVersion} disponible !`, 'success', 3600);
+          } else {
+            showToast(`✅ Google Photos Plus est à jour (v${info.currentVersion})`, 'success', 2600);
+          }
+        }
+      });
+    } catch (_) {
+      // Ignore
+    }
+  }
+
+  function requestExtensionReload() {
+    showToast('🔄 Rechargement de Google Photos Plus…', 'info', 1800);
+    try {
+      chrome.runtime.sendMessage({ type: 'TGP_RELOAD_EXTENSION' }, () => {
+        setTimeout(() => window.location.reload(), 450);
+      });
+    } catch (_) {
+      window.location.reload();
+    }
+  }
+
   // --- Sauvegarde (Export JSON) & Restauration (Import JSON) ---
 
   function buildBackupPayload() {
@@ -1278,11 +1323,13 @@
       ? 'Filtre actif : photos non vérifiées uniquement (F pour désactiver)'
       : 'Filtrer uniquement les photos non vérifiées (F)';
 
-    // Signale discrètement sur le bouton ⚙️ si le filtre ou un repère est actif
+    // Signale discrètement sur le bouton ⚙️ si le filtre ou une mise à jour est disponible
+    const hasUpdate = Boolean(updateInfo && updateInfo.hasUpdate);
     ui.btnPanel.classList.toggle('tgp-btn-filter-active', filterOn && !showExtras);
-    ui.btnPanel.title = filterOn
-      ? 'Options & Reprise (filtre Non vérifiées actif)'
-      : 'Options, Repères, Reprise & Sauvegarde';
+    ui.btnPanel.classList.toggle('tgp-btn-update-dot', hasUpdate);
+    ui.btnPanel.title = hasUpdate
+      ? `Mise à jour v${updateInfo.latestVersion} disponible ! Ouvrir Options`
+      : (filterOn ? 'Options & Reprise (filtre Non vérifiées actif)' : 'Options, Repères, Reprise & Sauvegarde');
 
     ui.statReviewed.textContent = String(state.stats.sessionReviewed);
     ui.statDeleted.textContent = String(state.stats.sessionDeleted);
@@ -1813,6 +1860,18 @@
       )
     );
 
+    secOpt.appendChild(
+      makeToggle(
+        'Vérifier automatiquement les mises à jour sur GitHub',
+        state.settings.autoCheckUpdates,
+        (v) => {
+          state.settings.autoCheckUpdates = v;
+          saveState(true);
+          if (v) requestUpdateCheck(false);
+        }
+      )
+    );
+
     const resetRow = document.createElement('div');
     resetRow.style.marginTop = '8px';
     resetRow.style.display = 'flex';
@@ -1871,6 +1930,68 @@
     backupRow.append(exportBtn, importBtn);
     secBackup.appendChild(backupRow);
     ui.panel.appendChild(secBackup);
+
+    // Section 5b : Mises à jour automatiques
+    const secUpdate = document.createElement('div');
+    secUpdate.className = 'tgp-panel-section';
+
+    const curVer = (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest)
+      ? chrome.runtime.getManifest().version
+      : '2.1.0';
+    const hUpd = document.createElement('h4');
+    hUpd.className = 'tgp-panel-heading';
+    const updTitle = document.createElement('span');
+    updTitle.textContent = '🔄 Mises à jour';
+    const updVer = document.createElement('span');
+    updVer.textContent = `v${curVer}`;
+    hUpd.append(updTitle, updVer);
+    secUpdate.appendChild(hUpd);
+
+    if (updateInfo && updateInfo.hasUpdate) {
+      const updBox = document.createElement('div');
+      updBox.className = 'tgp-update-alert';
+      const updMsg = document.createElement('div');
+      updMsg.textContent = `🚀 Nouvelle version v${updateInfo.latestVersion} disponible !`;
+      const updHint = document.createElement('div');
+      updHint.className = 'tgp-checkpoint-sub';
+      updHint.style.marginTop = '3px';
+      updHint.textContent = 'Lancez le raccourci « Google Photos Plus — Mettre à jour » (ou install.cmd --update) puis cliquez Recharger.';
+      updBox.append(updMsg, updHint);
+      secUpdate.appendChild(updBox);
+    }
+
+    const updRow = document.createElement('div');
+    updRow.className = 'tgp-backup-row';
+
+    const checkUpdBtn = document.createElement('button');
+    checkUpdBtn.className = 'tgp-btn';
+    checkUpdBtn.type = 'button';
+    checkUpdBtn.textContent = '🔎 Vérifier';
+    keepFocusOnCanvas(checkUpdBtn);
+    checkUpdBtn.addEventListener('click', () => requestUpdateCheck(true));
+    updRow.appendChild(checkUpdBtn);
+
+    if (updateInfo && updateInfo.hasUpdate && updateInfo.releaseUrl) {
+      const dlBtn = document.createElement('button');
+      dlBtn.className = 'tgp-btn tgp-btn-primary';
+      dlBtn.type = 'button';
+      dlBtn.textContent = `⬇ v${updateInfo.latestVersion}`;
+      keepFocusOnCanvas(dlBtn);
+      dlBtn.addEventListener('click', () => window.open(updateInfo.releaseUrl, '_blank', 'noopener'));
+      updRow.appendChild(dlBtn);
+    }
+
+    const reloadBtn = document.createElement('button');
+    reloadBtn.className = 'tgp-btn';
+    reloadBtn.type = 'button';
+    reloadBtn.title = 'Recharger l\'extension après une mise à jour sur disque';
+    reloadBtn.textContent = '↻ Recharger';
+    keepFocusOnCanvas(reloadBtn);
+    reloadBtn.addEventListener('click', () => requestExtensionReload());
+    updRow.appendChild(reloadBtn);
+
+    secUpdate.appendChild(updRow);
+    ui.panel.appendChild(secUpdate);
 
     // Section 6 : Raccourcis clavier
     const secKeys = document.createElement('div');
@@ -1954,6 +2075,35 @@
 
     header.append(title, closeBtn);
     ui.resumeCard.appendChild(header);
+
+    if (updateInfo && updateInfo.hasUpdate) {
+      const updNotice = document.createElement('div');
+      updNotice.className = 'tgp-update-alert';
+      updNotice.style.marginBottom = '8px';
+      const uLine = document.createElement('div');
+      uLine.textContent = `🚀 Mise à jour v${updateInfo.latestVersion} disponible`;
+      const uBtns = document.createElement('div');
+      uBtns.className = 'tgp-backup-row';
+      uBtns.style.marginTop = '5px';
+
+      const uOpen = document.createElement('button');
+      uOpen.className = 'tgp-btn tgp-btn-primary';
+      uOpen.type = 'button';
+      uOpen.textContent = 'Voir sur GitHub';
+      uOpen.addEventListener('click', () => {
+        window.open(updateInfo.releaseUrl || 'https://github.com/furcy75/google-photos-plus/releases/latest', '_blank', 'noopener');
+      });
+
+      const uReload = document.createElement('button');
+      uReload.className = 'tgp-btn';
+      uReload.type = 'button';
+      uReload.textContent = '↻ Recharger';
+      uReload.addEventListener('click', () => requestExtensionReload());
+
+      uBtns.append(uOpen, uReload);
+      updNotice.append(uLine, uBtns);
+      ui.resumeCard.appendChild(updNotice);
+    }
 
     const meta = document.createElement('div');
     meta.className = 'tgp-resume-meta';
@@ -2294,6 +2444,9 @@
     document.addEventListener('keydown', onKeyDown, true);
     startUrlWatcher();
     handleRouteChange();
+    if (state.settings.autoCheckUpdates) {
+      setTimeout(() => requestUpdateCheck(false), 1800);
+    }
   }
 
   if (document.readyState === 'loading') {

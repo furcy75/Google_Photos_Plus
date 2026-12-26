@@ -2,6 +2,12 @@
 
 All notable changes to **Google Photos Plus** are documented in this file.
 
+## [2.1.0] - 2026-12-26
+### Added
+- **Automatic Update Checker (`background.js`)**: checks GitHub Releases every 24 hours (toggleable in `⚙️ Options`), shows an update dot on `⚙️` and banners in Options, Grid card, and Extension Popup, plus a 1-click **`↻ Reload`** button (`chrome.runtime.reload()`).
+- **Zero-Dependency Auto-Updater (`install.cmd --update`)**: downloads and installs the latest GitHub release directly on Windows & Linux, creates a dedicated **Update** shortcut in Start Menu / Applications Menu, and performs a silent 24h background check on Linux app launch.
+- **Crisp SVG flag language switcher** across all 6 READMEs so language icons render clearly on Windows, Linux, and macOS.
+
 ## [2.0.0] - 2026-12-26
 ### Changed
 - **Ultra-compact triage bar**: streamlined floating bottom controls (`Date · Prev / 1-Click Delete / Next · ⚙️ Options / Minimize`) for an unobstructed photo-viewing experience.

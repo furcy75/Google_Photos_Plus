@@ -6,12 +6,19 @@
 
 **Herramienta minimalista y ultrarrápida para ordenar Google Photos en Windows y Linux.**
 
-[![Version](https://img.shields.io/badge/version-2.0.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.1.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![Manifest V3](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-16a34a?style=flat-square)](extension/manifest.json)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4f46e5?style=flat-square)](#instalación-un-solo-archivo-cero-dependencias)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
 
-🇬🇧 [English](README.md) · 🇫🇷 [Français](README.fr.md) · 🇪🇸 **Español** · 🇩🇪 [Deutsch](README.de.md) · 🇮🇹 [Italiano](README.it.md) · 🇵🇹 [Português](README.pt.md)
+<p align="center">
+  <a href="README.md"><img src="docs/flags/en.svg" width="20" height="14" alt="EN" /> English</a> &nbsp;·&nbsp;
+  <a href="README.fr.md"><img src="docs/flags/fr.svg" width="20" height="14" alt="FR" /> Français</a> &nbsp;·&nbsp;
+  <a href="README.es.md"><img src="docs/flags/es.svg" width="20" height="14" alt="ES" /> <b>Español</b></a> &nbsp;·&nbsp;
+  <a href="README.de.md"><img src="docs/flags/de.svg" width="20" height="14" alt="DE" /> Deutsch</a> &nbsp;·&nbsp;
+  <a href="README.it.md"><img src="docs/flags/it.svg" width="20" height="14" alt="IT" /> Italiano</a> &nbsp;·&nbsp;
+  <a href="README.pt.md"><img src="docs/flags/pt.svg" width="20" height="14" alt="PT" /> Português</a>
+</p>
 
 </div>
 
@@ -47,6 +54,7 @@ Ordenar miles de fotos en Google Photos desde el navegador resulta lento: cada e
 - **🔖 Marcadores independientes (`B`)**: hasta 200 marcadores con notas personalizadas.
 - **📍 Reanudación automática, parada manual (`M`) e historial**.
 - **💾 Copia de seguridad y restauración JSON** (fusión sin pérdidas o reemplazo completo).
+- **🔄 Actualizaciones automáticas**: comprueba nuevas versiones en GitHub cada 24 h, incluye acceso directo de actualización (`install.cmd --update`) y botón **`↻ Recharger`** integrado.
 - **🎛️ Preferencias configurables**: confirmación directa de borrado, validación automática al avanzar (`→` / `Espacio`), mostrar fecha, mostrar indicador verde, o mostrar botones extra en la barra (desactivado por defecto).
 
 ---

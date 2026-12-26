@@ -8,9 +8,17 @@
 <body>
   <div class="container">
     <header class="header">
-      <div class="title">📸 Google Photos Plus</div>
+      <div class="title">📸 Google Photos Plus <span id="app-version" class="version-pill"></span></div>
       <div class="subtitle">Tri rapide · Bandeau Vérifié · Reprise auto</div>
     </header>
+
+    <section id="update-banner" class="update-banner hidden">
+      <div id="update-text" class="update-text"></div>
+      <div class="update-actions">
+        <button id="btn-update-open" class="btn btn-primary btn-small" type="button">⬇ GitHub</button>
+        <button id="btn-update-reload" class="btn btn-ghost btn-small" type="button">↻ Recharger</button>
+      </div>
+    </section>
 
     <section class="card" id="checkpoint-card">
       <div class="card-label">Dernier point d'arrêt</div>
@@ -54,6 +62,7 @@
         <button id="btn-export" class="btn btn-ghost btn-small" type="button">⬇ Sauvegarder</button>
         <button id="btn-import" class="btn btn-ghost btn-small" type="button">⬆ Réimporter</button>
       </div>
+      <button id="btn-check-update" class="btn btn-ghost btn-small" type="button">🔎 Vérifier les mises à jour</button>
       <input type="file" id="file-import" accept=".json,application/json" class="hidden">
       <div id="backup-status" class="backup-status hidden"></div>
     </section>

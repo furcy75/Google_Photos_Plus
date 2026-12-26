@@ -6,13 +6,20 @@
 
 **L'outil minimaliste et ultra-rapide pour trier Google Photos sur Windows & Linux.**
 
-[![Version](https://img.shields.io/badge/version-2.0.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.1.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![Manifest V3](https://img.shields.io/badge/Extension%20Chrome-Manifest%20V3-16a34a?style=flat-square)](extension/manifest.json)
 [![Plateformes](https://img.shields.io/badge/plateformes-Windows%20%7C%20Linux-4f46e5?style=flat-square)](#installation-un-seul-fichier-zéro-dépendance)
 [![Dépendances](https://img.shields.io/badge/dépendances-zéro-0ea5e9?style=flat-square)](install.cmd)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-64748b?style=flat-square)](LICENSE)
 
-🇬🇧 [English](README.md) · 🇫🇷 **Français** · 🇪🇸 [Español](README.es.md) · 🇩🇪 [Deutsch](README.de.md) · 🇮🇹 [Italiano](README.it.md) · 🇵🇹 [Português](README.pt.md)
+<p align="center">
+  <a href="README.md"><img src="docs/flags/en.svg" width="20" height="14" alt="EN" /> English</a> &nbsp;·&nbsp;
+  <a href="README.fr.md"><img src="docs/flags/fr.svg" width="20" height="14" alt="FR" /> <b>Français</b></a> &nbsp;·&nbsp;
+  <a href="README.es.md"><img src="docs/flags/es.svg" width="20" height="14" alt="ES" /> Español</a> &nbsp;·&nbsp;
+  <a href="README.de.md"><img src="docs/flags/de.svg" width="20" height="14" alt="DE" /> Deutsch</a> &nbsp;·&nbsp;
+  <a href="README.it.md"><img src="docs/flags/it.svg" width="20" height="14" alt="IT" /> Italiano</a> &nbsp;·&nbsp;
+  <a href="README.pt.md"><img src="docs/flags/pt.svg" width="20" height="14" alt="PT" /> Português</a>
+</p>
 
 </div>
 
@@ -59,6 +66,7 @@ Tous les outils avancés et préférences sont regroupés dans le panneau **`⚙
 - **🔖 Repères indépendants (`B`)** : posez jusqu'à 200 repères avec note optionnelle (ex. *« À retoucher »*, *« Album »*), totalement distincts du tri.
 - **📍 Reprise automatique & Arrêt manuel (`M`)** : mémorise automatiquement la dernière photo consultée, la met en évidence dans la grille, conserve l'historique récent et permet un arrêt manuel.
 - **💾 Sauvegarde & Restauration JSON** : exportez toutes vos données (vérifiées, repères, arrêts, historique, statistiques, réglages) dans un fichier `.json` et réimportez-les à tout moment en **fusion sans perte** (par défaut) ou en remplacement complet.
+- **🔄 Mises à jour automatiques** : vérifie automatiquement les nouvelles releases GitHub toutes les 24 h (désactivable dans `⚙️ Options`), vous prévient directement dans l'interface avec un point bleu sur `⚙️`, installe la nouvelle version en 1 clic via le raccourci **`Google Photos Plus - Mettre à jour`** (`install.cmd --update`) et propose un bouton **`↻ Recharger`** intégré.
 - **🎛️ Options activables / désactivables** :
   - *Suppression directe en 1 clic (sans popup)*
   - *Valider « Vérifié » automatiquement en passant à la suivante (`→` / `Espace`)*
@@ -96,7 +104,9 @@ Ce que fait `install.cmd` automatiquement :
 ## ▶️ Utilisation quotidienne, mise à jour et désinstallation
 
 - **Lancer** : cliquez sur **`Google Photos Plus`** sur votre Bureau ou Menu Démarrer / Applications.
-- **Mettre à jour** : relancez `install.cmd` (met à jour les fichiers sur place), puis cliquez sur **Recharger `↻`** sur **Google Photos Plus** dans `chrome://extensions/`.
+- **Mettre à jour (automatique / 1 clic)** :
+  - L'extension vous avertit automatiquement dès qu'une nouvelle version est publiée sur GitHub.
+  - Lancez le raccourci **`Google Photos Plus - Mettre à jour`** depuis le Menu Démarrer / Applications (ou `install.cmd --update` / `sh install.cmd --update`) pour télécharger et installer la dernière version automatiquement, puis cliquez sur **`↻ Recharger`** dans Google Photos Plus (ou redémarrez Chrome). Sous Linux, le lancement de l'appli vérifie aussi silencieusement en arrière-plan toutes les 24 h.
 - **Désinstaller** :
   - Windows : `install.cmd --uninstall`
   - Linux : `sh install.cmd --uninstall`

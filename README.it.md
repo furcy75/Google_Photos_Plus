@@ -6,12 +6,19 @@
 
 **Strumento minimalista e ultraveloce per riordinare Google Foto su Windows e Linux.**
 
-[![Version](https://img.shields.io/badge/version-2.0.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.1.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![Manifest V3](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-16a34a?style=flat-square)](extension/manifest.json)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4f46e5?style=flat-square)](#installazione-un-solo-file-zero-dipendenze)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
 
-🇬🇧 [English](README.md) · 🇫🇷 [Français](README.fr.md) · 🇪🇸 [Español](README.es.md) · 🇩🇪 [Deutsch](README.de.md) · 🇮🇹 **Italiano** · 🇵🇹 [Português](README.pt.md)
+<p align="center">
+  <a href="README.md"><img src="docs/flags/en.svg" width="20" height="14" alt="EN" /> English</a> &nbsp;·&nbsp;
+  <a href="README.fr.md"><img src="docs/flags/fr.svg" width="20" height="14" alt="FR" /> Français</a> &nbsp;·&nbsp;
+  <a href="README.es.md"><img src="docs/flags/es.svg" width="20" height="14" alt="ES" /> Español</a> &nbsp;·&nbsp;
+  <a href="README.de.md"><img src="docs/flags/de.svg" width="20" height="14" alt="DE" /> Deutsch</a> &nbsp;·&nbsp;
+  <a href="README.it.md"><img src="docs/flags/it.svg" width="20" height="14" alt="IT" /> <b>Italiano</b></a> &nbsp;·&nbsp;
+  <a href="README.pt.md"><img src="docs/flags/pt.svg" width="20" height="14" alt="PT" /> Português</a>
+</p>
 
 </div>
 
@@ -47,6 +54,7 @@ Riordinare migliaia di foto su Google Foto dal browser è lento: ogni eliminazio
 - **🔖 Segnalibri indipendenti (`B`)**: fino a 200 segnalibri con note personalizzate.
 - **📍 Ripresa automatica, stop manuale (`M`) e cronologia**.
 - **💾 Backup e ripristino JSON** (unione senza perdite o sostituzione completa).
+- **🔄 Aggiornamenti automatici**: controlla le release GitHub ogni 24 ore, include il collegamento di aggiornamento (`install.cmd --update`) e il pulsante integrato **`↻ Recharger`**.
 - **🎛️ Preferenze attivabili**: eliminazione diretta in 1 clic, validazione automatica avanzando (`→` / `Spazio`), mostra data, mostra banner verde, o mostra pulsanti extra nella barra (disattivo di default).
 
 ---
