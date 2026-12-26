@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Google Photos Plus",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Fast, minimalist photo triage for Google Photos on Windows & Linux: compact controls, 1-click delete, Verified banner, unverified filter, auto-resume, JSON backup & auto-update.",
   "permissions": [
     "storage"

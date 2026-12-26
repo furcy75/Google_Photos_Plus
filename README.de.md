@@ -6,7 +6,7 @@
 
 **Minimalistisches, ultraschnelles Sortier-Tool für Google Fotos unter Windows & Linux.**
 
-[![Version](https://img.shields.io/badge/version-2.1.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.2.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![Manifest V3](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-16a34a?style=flat-square)](extension/manifest.json)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4f46e5?style=flat-square)](#installation-eine-datei-ohne-abhängigkeiten)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
@@ -54,7 +54,7 @@ Tausende Fotos in Google Fotos zu sortieren ist im Browser mühsam: jeder Lösch
 - **🔖 Unabhängige Lesezeichen (`B`)**: bis zu 200 Lesezeichen mit eigenen Notizen.
 - **📍 Automatisches Fortsetzen, manueller Stopp (`M`) & Verlauf**.
 - **💾 JSON-Datensicherung & Wiederherstellung** (Zusammenführen oder Ersetzen).
-- **🔄 Automatische Updates**: prüft alle 24 Std. auf neue GitHub-Releases, enthält einen 1-Klick-Update-Starter (`install.cmd --update`) und einen integrierten **`↻ Recharger`**-Button.
+- **🔄 Automatisches Update beim Start**: prüft beim Öffnen der App automatisch auf neue GitHub-Releases und aktualisiert direkt im Hintergrund, mit **`↻ Recharger`**-Button in **`⚙️ Options`**.
 - **🎛️ Umschaltbare Optionen**: direktes 1-Klick-Löschen, automatisches Prüfen beim Weiterblättern (`→` / `Leertaste`), Datum anzeigen, grünes Banner anzeigen, oder zusätzliche Buttons in der Leiste einblenden (standardmäßig aus).
 
 ---

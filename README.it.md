@@ -6,7 +6,7 @@
 
 **Strumento minimalista e ultraveloce per riordinare Google Foto su Windows e Linux.**
 
-[![Version](https://img.shields.io/badge/version-2.1.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.2.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![Manifest V3](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-16a34a?style=flat-square)](extension/manifest.json)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4f46e5?style=flat-square)](#installazione-un-solo-file-zero-dipendenze)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
@@ -54,7 +54,7 @@ Riordinare migliaia di foto su Google Foto dal browser è lento: ogni eliminazio
 - **🔖 Segnalibri indipendenti (`B`)**: fino a 200 segnalibri con note personalizzate.
 - **📍 Ripresa automatica, stop manuale (`M`) e cronologia**.
 - **💾 Backup e ripristino JSON** (unione senza perdite o sostituzione completa).
-- **🔄 Aggiornamenti automatici**: controlla le release GitHub ogni 24 ore, include il collegamento di aggiornamento (`install.cmd --update`) e il pulsante integrato **`↻ Recharger`**.
+- **🔄 Aggiornamento automatico all'avvio**: verifica GitHub all'apertura dell'app e installa automaticamente gli aggiornamenti, con pulsante **`↻ Recharger`** in **`⚙️ Options`**.
 - **🎛️ Preferenze attivabili**: eliminazione diretta in 1 clic, validazione automatica avanzando (`→` / `Spazio`), mostra data, mostra banner verde, o mostra pulsanti extra nella barra (disattivo di default).
 
 ---

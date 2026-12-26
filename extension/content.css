@@ -483,6 +483,13 @@
   display: none;
 }
 
+.tgp-panel.tgp-panel-grid {
+  left: auto;
+  right: 14px;
+  bottom: 14px;
+  transform: none;
+}
+
 .tgp-panel-section {
   margin-bottom: 12px;
   padding-bottom: 10px;

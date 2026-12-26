@@ -59,7 +59,7 @@
         if (info.error) {
           showStatus('Erreur réseau lors de la vérification GitHub.', true);
         } else if (info.hasUpdate) {
-          showStatus(`🚀 Version v${info.latestVersion} disponible ! Lancez « Mettre à jour » puis cliquez Recharger.`);
+          showStatus(`🚀 Version v${info.latestVersion} disponible ! Elle sera installée automatiquement au prochain lancement de l'application.`);
         } else {
           showStatus(`✅ Déjà à jour (v${info.currentVersion}).`);
         }

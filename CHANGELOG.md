@@ -2,6 +2,11 @@
 
 All notable changes to **Google Photos Plus** are documented in this file.
 
+## [2.2.0] - 2026-12-26
+### Changed
+- **Automatic update seamlessly at app launch**: removed the separate Start/Applications Menu updater shortcut — launching **Google Photos Plus** now automatically checks GitHub (3s timeout, never blocks offline) and updates the extension files before opening Google Photos, on both Windows and Linux.
+- **`⚙️ Options` clearly visible everywhere**: labeled **`⚙️ Options`** directly in the compact photo bar AND added **`⚙️ Options`** directly on the Google Photos Grid card so all settings, bookmarks, backups, and update controls are immediately accessible from both views.
+
 ## [2.1.0] - 2026-12-26
 ### Added
 - **Automatic Update Checker (`background.js`)**: checks GitHub Releases every 24 hours (toggleable in `⚙️ Options`), shows an update dot on `⚙️` and banners in Options, Grid card, and Extension Popup, plus a 1-click **`↻ Reload`** button (`chrome.runtime.reload()`).

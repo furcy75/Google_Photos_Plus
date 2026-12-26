@@ -6,7 +6,7 @@
 
 **Fast, minimalist photo-triage companion for Google Photos on Windows & Linux.**
 
-[![Version](https://img.shields.io/badge/version-2.1.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.2.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![Manifest V3](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-16a34a?style=flat-square)](extension/manifest.json)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4f46e5?style=flat-square)](#installation-single-file-zero-dependencies)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero-0ea5e9?style=flat-square)](install.cmd)
@@ -66,7 +66,7 @@ All secondary tools and preferences live inside the **`⚙️`** panel (and rema
 - **🔖 Independent Bookmarks (`B`)**: Save up to 200 bookmarks with optional custom notes (e.g., *"To edit"*, *"Album"*), completely separate from your sorting checkpoint.
 - **📍 Automatic Resume & Manual Stop (`M`)**: Automatically remembers the exact photo where you stopped, highlights it in the grid, keeps recent history, and supports a manual sorting stop.
 - **💾 JSON Data Backup & Restore**: Export all data (verified photos, bookmarks, checkpoints, history, stats, settings) to a `.json` file and re-import anytime with **smart non-destructive merge** (default) or full replace.
-- **🔄 Automatic Updates**: Checks GitHub Releases every 24 hours (toggleable in `⚙️ Options`), notifies you right inside Google Photos Plus when a new version is out, includes a dedicated Start/Applications Menu **Update** shortcut (`install.cmd --update`), and provides a 1-click **`↻ Reload`** button inside the extension.
+- **🔄 Automatic Updates on Launch**: Every time you open **Google Photos Plus**, it silently checks GitHub Releases (3-second timeout, never blocks offline) and installs any newer version automatically — no separate updater app or shortcut needed! Also displays live update status and a 1-click **`↻ Reload`** button inside **`⚙️ Options`**.
 - **🎛️ Toggleable Preferences**:
   - *Direct 1-click delete (no popup)*
   - *Auto-mark "Verified" when advancing (`→` / `Space`)*
@@ -104,9 +104,9 @@ What `install.cmd` does automatically:
 ## ▶️ Daily Use, Updating & Uninstalling
 
 - **Launch**: Click **`Google Photos Plus`** on your Desktop or Start / Applications Menu.
-- **Update (Automatic / 1-Click)**:
-  - Google Photos Plus notifies you automatically whenever a new GitHub Release is published.
-  - Run the **`Google Photos Plus - Update`** shortcut in your Start / Applications Menu (or `install.cmd --update` / `sh install.cmd --update`) to download and install the latest version automatically, then click **`↻ Reload`** inside Google Photos Plus (or restart Chrome). On Linux, launching the app also checks silently in the background every 24h.
+- **Update (Fully Automatic)**:
+  - Updates happen **automatically whenever you launch Google Photos Plus** (Windows & Linux) — if a newer GitHub Release exists, it downloads and installs silently before opening Google Photos.
+  - Inside **`⚙️ Options`** (available in both the Grid and Photo views), you can also check status manually and click **`↻ Reload`** in 1 click.
 - **Uninstall**:
   - Windows: `install.cmd --uninstall`
   - Linux: `sh install.cmd --uninstall`

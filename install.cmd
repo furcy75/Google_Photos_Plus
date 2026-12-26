@@ -7,53 +7,38 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "$raw = Get-Content -Raw 
 exit /b %ERRORLEVEL%
 WIN_EOF
 # ==============================================================================
-# Google Photos Plus - Zero-Dependency Installer & Auto-Updater (Windows & Linux)
-#   Windows : double-click install.cmd            | install.cmd --update
-#   Linux   : sh install.cmd                      | sh install.cmd --update
-#   Remove  : install.cmd --uninstall             | sh install.cmd --uninstall
+# Google Photos Plus - Zero-Dependency Installer (Windows & Linux)
+# Auto-updates automatically on launch whenever a newer GitHub release exists.
+#   Windows : double-click install.cmd
+#   Linux   : sh install.cmd
+#   Remove  : install.cmd --uninstall  /  sh install.cmd --uninstall
 # ==============================================================================
 set -eu
 
 APP_NAME="Google Photos Plus"
 APP_URL="https://photos.google.com/"
 GITHUB_REPO="furcy75/Google_Photos_Plus"
-LATEST_API="https://api.github.com/repos/$GITHUB_REPO/releases/latest"
 
-SCRIPT_PATH="$0"
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-SCRIPT_NAME="$(basename -- "$0")"
 SOURCE_EXT_DIR="$SCRIPT_DIR/extension"
 SOURCE_PNG="$SOURCE_EXT_DIR/icons/icon128.png"
 INSTALL_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/google-photos-plus"
 DEST_EXT_DIR="$INSTALL_ROOT/extension"
 
 UNINSTALL=0
-UPDATE=0
-SILENT=0
-FORCE=0
 NO_OPEN=0
-NO_PAUSE=0
 LANG_CODE=""
-
-if [ "$SCRIPT_NAME" = "update.cmd" ] || [ "$SCRIPT_NAME" = "update.sh" ]; then
-  UPDATE=1
-fi
 
 for arg in "$@"; do
   case "$arg" in
     --uninstall) UNINSTALL=1 ;;
-    --update) UPDATE=1 ;;
-    --silent) SILENT=1 ;;
-    --force) FORCE=1 ;;
     --no-open) NO_OPEN=1 ;;
-    --no-pause) NO_PAUSE=1 ;;
     --lang=fr) LANG_CODE="fr" ;;
     --lang=en) LANG_CODE="en" ;;
     -h|--help)
-      printf '%s - Zero-Dependency Installer & Updater (Windows & Linux)\n' "$APP_NAME"
+      printf '%s - Zero-Dependency Installer (Windows & Linux)\n' "$APP_NAME"
       printf 'Usage:\n'
-      printf '  sh install.cmd              Install or update %s from local files\n' "$APP_NAME"
-      printf '  sh install.cmd --update     Download & install latest GitHub release\n'
+      printf '  sh install.cmd              Install %s (with auto-update on launch)\n' "$APP_NAME"
       printf '  sh install.cmd --uninstall  Remove installed files and shortcuts\n'
       printf '  sh install.cmd --no-open    Do not open chrome://extensions/\n'
       exit 0
@@ -67,50 +52,6 @@ if [ -z "$LANG_CODE" ]; then
     *) LANG_CODE="en" ;;
   esac
 fi
-
-log_msg() {
-  if [ "$SILENT" -eq 0 ]; then
-    printf '%s\n' "$1"
-  fi
-}
-
-semver_gt() {
-  # Returns 0 if $1 > $2 (major.minor.patch)
-  v1="$(printf '%s' "$1" | sed 's/^[vV]//')"
-  v2="$(printf '%s' "$2" | sed 's/^[vV]//')"
-  a1="$(printf '%s' "$v1" | cut -d. -f1 | tr -cd '0-9')"; a1="${a1:-0}"
-  a2="$(printf '%s' "$v1" | cut -d. -f2 | tr -cd '0-9')"; a2="${a2:-0}"
-  a3="$(printf '%s' "$v1" | cut -d. -f3 | tr -cd '0-9')"; a3="${a3:-0}"
-  b1="$(printf '%s' "$v2" | cut -d. -f1 | tr -cd '0-9')"; b1="${b1:-0}"
-  b2="$(printf '%s' "$v2" | cut -d. -f2 | tr -cd '0-9')"; b2="${b2:-0}"
-  b3="$(printf '%s' "$v2" | cut -d. -f3 | tr -cd '0-9')"; b3="${b3:-0}"
-  [ "$a1" -gt "$b1" ] && return 0
-  [ "$a1" -lt "$b1" ] && return 1
-  [ "$a2" -gt "$b2" ] && return 0
-  [ "$a2" -lt "$b2" ] && return 1
-  [ "$a3" -gt "$b3" ] && return 0
-  return 1
-}
-
-fetch_text() {
-  if command -v curl >/dev/null 2>&1; then
-    curl -fsSL -H "User-Agent: GooglePhotosPlus-Updater" -H "Accept: application/vnd.github+json" "$1"
-  elif command -v wget >/dev/null 2>&1; then
-    wget -qO- --header="User-Agent: GooglePhotosPlus-Updater" --header="Accept: application/vnd.github+json" "$1"
-  else
-    return 1
-  fi
-}
-
-download_file() {
-  if command -v curl >/dev/null 2>&1; then
-    curl -fsSL -H "User-Agent: GooglePhotosPlus-Updater" -o "$2" "$1"
-  elif command -v wget >/dev/null 2>&1; then
-    wget -qO "$2" --header="User-Agent: GooglePhotosPlus-Updater" "$1"
-  else
-    return 1
-  fi
-}
 
 get_desktop_dir() {
   if command -v xdg-user-dir >/dev/null 2>&1; then
@@ -130,105 +71,6 @@ get_desktop_dir() {
   fi
   return 1
 }
-
-# --- LINUX AUTO-UPDATE MODE ---
-if [ "$UPDATE" -eq 1 ]; then
-  if [ "$SILENT" -eq 1 ] && [ "$FORCE" -eq 0 ]; then
-    STAMP_FILE="$INSTALL_ROOT/.last_update_check"
-    NOW_TS="$(date +%s 2>/dev/null || echo 0)"
-    if [ -f "$STAMP_FILE" ]; then
-      LAST_TS="$(cat "$STAMP_FILE" 2>/dev/null || echo 0)"
-      DIFF=$((NOW_TS - LAST_TS))
-      if [ "$DIFF" -lt 86400 ] && [ "$DIFF" -ge 0 ]; then
-        exit 0
-      fi
-    fi
-    mkdir -p "$INSTALL_ROOT"
-    printf '%s' "$NOW_TS" > "$STAMP_FILE" 2>/dev/null || true
-  fi
-
-  log_msg ""
-  log_msg "=========================================================="
-  if [ "$LANG_CODE" = "fr" ]; then
-    log_msg "  Google Photos Plus - Mise a jour automatique (Linux)"
-  else
-    log_msg "  Google Photos Plus - Auto-Updater (Linux)"
-  fi
-  log_msg "=========================================================="
-
-  LOCAL_VER="0.0.0"
-  if [ -f "$DEST_EXT_DIR/manifest.json" ]; then
-    LOCAL_VER="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$DEST_EXT_DIR/manifest.json" | head -n 1)"
-    LOCAL_VER="${LOCAL_VER:-0.0.0}"
-  fi
-
-  JSON="$(fetch_text "$LATEST_API" 2>/dev/null || true)"
-  if [ -z "$JSON" ]; then
-    if [ "$LANG_CODE" = "fr" ]; then
-      log_msg "[ERREUR] Impossible de contacter GitHub (verifiez curl/wget et votre connexion)."
-    else
-      log_msg "[ERROR] Could not reach GitHub (check curl/wget and network connection)."
-    fi
-    exit 1
-  fi
-
-  REMOTE_TAG="$(printf '%s\n' "$JSON" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
-  TARBALL_URL="$(printf '%s\n' "$JSON" | sed -n 's/.*"tarball_url"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)"
-  REMOTE_VER="$(printf '%s' "$REMOTE_TAG" | sed 's/^[vV]//')"
-
-  if [ -z "$REMOTE_VER" ] || [ -z "$TARBALL_URL" ]; then
-    log_msg "[ERROR] Could not parse GitHub release metadata."
-    exit 1
-  fi
-
-  if [ "$FORCE" -eq 0 ] && ! semver_gt "$REMOTE_VER" "$LOCAL_VER"; then
-    if [ "$LANG_CODE" = "fr" ]; then
-      log_msg "[OK] Google Photos Plus est deja a jour (v$LOCAL_VER)."
-    else
-      log_msg "[OK] Google Photos Plus is already up to date (v$LOCAL_VER)."
-    fi
-    exit 0
-  fi
-
-  if [ "$LANG_CODE" = "fr" ]; then
-    log_msg "[INFO] Telechargement de v$REMOTE_VER (actuelle : v$LOCAL_VER)..."
-  else
-    log_msg "[INFO] Downloading v$REMOTE_VER (current: v$LOCAL_VER)..."
-  fi
-
-  TMP_DIR="$(mktemp -d)"
-  trap 'rm -rf "$TMP_DIR"' EXIT
-  download_file "$TARBALL_URL" "$TMP_DIR/release.tar.gz"
-  tar -xzf "$TMP_DIR/release.tar.gz" -C "$TMP_DIR"
-
-  NEW_MANIFEST="$(find "$TMP_DIR" -maxdepth 3 -path '*/extension/manifest.json' | head -n 1)"
-  if [ -z "$NEW_MANIFEST" ]; then
-    log_msg "[ERROR] extension/manifest.json not found in release archive."
-    exit 1
-  fi
-  NEW_EXT_DIR="$(dirname "$NEW_MANIFEST")"
-  NEW_REPO_DIR="$(dirname "$NEW_EXT_DIR")"
-
-  mkdir -p "$INSTALL_ROOT"
-  rm -rf "$DEST_EXT_DIR"
-  cp -R "$NEW_EXT_DIR" "$DEST_EXT_DIR"
-  if [ -f "$NEW_EXT_DIR/icons/icon128.png" ]; then
-    cp "$NEW_EXT_DIR/icons/icon128.png" "$INSTALL_ROOT/icon128.png"
-  fi
-  if [ -f "$NEW_REPO_DIR/install.cmd" ]; then
-    cp "$NEW_REPO_DIR/install.cmd" "$INSTALL_ROOT/update.cmd"
-    chmod +x "$INSTALL_ROOT/update.cmd"
-  fi
-
-  if [ "$LANG_CODE" = "fr" ]; then
-    log_msg "[OK] Mis a jour vers v$REMOTE_VER !"
-    log_msg "[INFO] Cliquez sur 'Recharger' dans Google Photos Plus (ou redemarrez Chrome)."
-  else
-    log_msg "[OK] Updated to v$REMOTE_VER!"
-    log_msg "[INFO] Click 'Reload' in Google Photos Plus (or restart Chrome)."
-  fi
-  exit 0
-fi
 
 # --- LINUX UNINSTALL MODE ---
 if [ "$UNINSTALL" -eq 1 ]; then
@@ -311,15 +153,13 @@ else
   printf '[OK] Browser detected: %s\n' "$BROWSER_BIN"
 fi
 
-# 1. Copy extension files & updater permanently
+# 1. Copy extension files permanently
 mkdir -p "$INSTALL_ROOT"
-rm -rf "$DEST_EXT_DIR"
+rm -rf "$DEST_EXT_DIR" "$INSTALL_ROOT/update.cmd"
 cp -R "$SOURCE_EXT_DIR" "$DEST_EXT_DIR"
 if [ -f "$SOURCE_PNG" ]; then
   cp "$SOURCE_PNG" "$INSTALL_ROOT/icon128.png"
 fi
-cp "$SCRIPT_PATH" "$INSTALL_ROOT/update.cmd"
-chmod +x "$INSTALL_ROOT/update.cmd"
 
 if [ "$LANG_CODE" = "fr" ]; then
   printf '[OK] Fichiers de l extension copies durablement dans :\n     %s\n' "$DEST_EXT_DIR"
@@ -327,27 +167,81 @@ else
   printf '[OK] Extension files copied permanently to:\n     %s\n' "$DEST_EXT_DIR"
 fi
 
-# 2. Generate self-contained launcher (with silent 24h background auto-update check)
+# 2. Generate launcher with automatic update check on launch (3s timeout, never blocks Chrome)
 LAUNCHER_SH="$INSTALL_ROOT/launch.sh"
+cat > "$LAUNCHER_SH" <<EOF
+#!/usr/bin/env sh
+INSTALL_ROOT="$INSTALL_ROOT"
+DEST_EXT="\$INSTALL_ROOT/extension"
+LATEST_API="https://api.github.com/repos/$GITHUB_REPO/releases/latest"
+
+semver_gt() {
+  v1="\$(printf '%s' "\$1" | sed 's/^[vV]//')"
+  v2="\$(printf '%s' "\$2" | sed 's/^[vV]//')"
+  a1="\$(printf '%s' "\$v1" | cut -d. -f1 | tr -cd '0-9')"; a1="\${a1:-0}"
+  a2="\$(printf '%s' "\$v1" | cut -d. -f2 | tr -cd '0-9')"; a2="\${a2:-0}"
+  a3="\$(printf '%s' "\$v1" | cut -d. -f3 | tr -cd '0-9')"; a3="\${a3:-0}"
+  b1="\$(printf '%s' "\$v2" | cut -d. -f1 | tr -cd '0-9')"; b1="\${b1:-0}"
+  b2="\$(printf '%s' "\$v2" | cut -d. -f2 | tr -cd '0-9')"; b2="\${b2:-0}"
+  b3="\$(printf '%s' "\$v2" | cut -d. -f3 | tr -cd '0-9')"; b3="\${b3:-0}"
+  [ "\$a1" -gt "\$b1" ] && return 0
+  [ "\$a1" -lt "\$b1" ] && return 1
+  [ "\$a2" -gt "\$b2" ] && return 0
+  [ "\$a2" -lt "\$b2" ] && return 1
+  [ "\$a3" -gt "\$b3" ] && return 0
+  return 1
+}
+
+auto_update_on_launch() {
+  LOCAL_VER="0.0.0"
+  if [ -f "\$DEST_EXT/manifest.json" ]; then
+    LOCAL_VER="\$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p' "\$DEST_EXT/manifest.json" | head -n 1)"
+    LOCAL_VER="\${LOCAL_VER:-0.0.0}"
+  fi
+  JSON=""
+  if command -v curl >/dev/null 2>&1; then
+    JSON="\$(curl -fsSL --max-time 3 -H "User-Agent: GooglePhotosPlus" -H "Accept: application/vnd.github+json" "\$LATEST_API" 2>/dev/null || true)"
+  elif command -v wget >/dev/null 2>&1; then
+    JSON="\$(wget -qO- --timeout=3 --header="User-Agent: GooglePhotosPlus" --header="Accept: application/vnd.github+json" "\$LATEST_API" 2>/dev/null || true)"
+  fi
+  [ -z "\$JSON" ] && return 0
+  REMOTE_TAG="\$(printf '%s\\n' "\$JSON" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p' | head -n 1)"
+  TARBALL_URL="\$(printf '%s\\n' "\$JSON" | sed -n 's/.*"tarball_url"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p' | head -n 1)"
+  REMOTE_VER="\$(printf '%s' "\$REMOTE_TAG" | sed 's/^[vV]//')"
+  [ -z "\$REMOTE_VER" ] || [ -z "\$TARBALL_URL" ] && return 0
+  semver_gt "\$REMOTE_VER" "\$LOCAL_VER" || return 0
+
+  TMP_DIR="\$(mktemp -d)"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL --max-time 15 -H "User-Agent: GooglePhotosPlus" -o "\$TMP_DIR/release.tar.gz" "\$TARBALL_URL" 2>/dev/null || { rm -rf "\$TMP_DIR"; return 0; }
+  else
+    wget -qO "\$TMP_DIR/release.tar.gz" --timeout=15 --header="User-Agent: GooglePhotosPlus" "\$TARBALL_URL" 2>/dev/null || { rm -rf "\$TMP_DIR"; return 0; }
+  fi
+  tar -xzf "\$TMP_DIR/release.tar.gz" -C "\$TMP_DIR" 2>/dev/null || { rm -rf "\$TMP_DIR"; return 0; }
+  NEW_MANIFEST="\$(find "\$TMP_DIR" -maxdepth 3 -path '*/extension/manifest.json' | head -n 1)"
+  if [ -n "\$NEW_MANIFEST" ]; then
+    NEW_EXT="\$(dirname "\$NEW_MANIFEST")"
+    rm -rf "\$DEST_EXT"
+    cp -R "\$NEW_EXT" "\$DEST_EXT"
+    [ -f "\$NEW_EXT/icons/icon128.png" ] && cp "\$NEW_EXT/icons/icon128.png" "\$INSTALL_ROOT/icon128.png"
+  fi
+  rm -rf "\$TMP_DIR"
+}
+
+auto_update_on_launch || true
+EOF
+
 if [ "$BROWSER_MODE" = "flatpak" ]; then
-  cat > "$LAUNCHER_SH" <<EOF
-#!/usr/bin/env sh
-nohup sh "$INSTALL_ROOT/update.cmd" --update --silent >/dev/null 2>&1 &
-nohup flatpak run "$BROWSER_BIN" "--app=$APP_URL" >/dev/null 2>&1 &
-EOF
+  printf 'nohup flatpak run "%s" "--app=%s" >/dev/null 2>&1 &\n' "$BROWSER_BIN" "$APP_URL" >> "$LAUNCHER_SH"
 else
-  cat > "$LAUNCHER_SH" <<EOF
-#!/usr/bin/env sh
-nohup sh "$INSTALL_ROOT/update.cmd" --update --silent >/dev/null 2>&1 &
-nohup "$BROWSER_BIN" "--app=$APP_URL" >/dev/null 2>&1 &
-EOF
+  printf 'nohup "%s" "--app=%s" >/dev/null 2>&1 &\n' "$BROWSER_BIN" "$APP_URL" >> "$LAUNCHER_SH"
 fi
 chmod +x "$LAUNCHER_SH"
 
-# 3. Create .desktop entries (App + Updater)
+# 3. Create single .desktop entry (remove any legacy separate updater shortcut)
 APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 mkdir -p "$APPS_DIR"
-rm -f "$APPS_DIR/tri-google-photos.desktop"
+rm -f "$APPS_DIR/tri-google-photos.desktop" "$APPS_DIR/google-photos-plus-update.desktop"
 DESKTOP_ENTRY="$APPS_DIR/google-photos-plus.desktop"
 
 cat > "$DESKTOP_ENTRY" <<EOF
@@ -364,25 +258,10 @@ StartupNotify=true
 EOF
 chmod +x "$DESKTOP_ENTRY"
 
-UPD_ENTRY="$APPS_DIR/google-photos-plus-update.desktop"
-cat > "$UPD_ENTRY" <<EOF
-[Desktop Entry]
-Version=1.0
-Type=Application
-Name=$APP_NAME (Update)
-Name[fr]=$APP_NAME (Mettre a jour)
-Comment=Update Google Photos Plus from GitHub
-Exec=/usr/bin/env sh "$INSTALL_ROOT/update.cmd" --update
-Icon=$INSTALL_ROOT/icon128.png
-Terminal=true
-Categories=Utility;
-EOF
-chmod +x "$UPD_ENTRY"
-
 if [ "$LANG_CODE" = "fr" ]; then
-  printf '[OK] Raccourcis ajoutes au menu Applications (App + Mettre a jour)\n'
+  printf '[OK] Raccourci ajoute au menu Applications (mise a jour auto au lancement)\n'
 else
-  printf '[OK] Application menu entries created (App + Update)\n'
+  printf '[OK] Application menu entry created (auto-updates on launch)\n'
 fi
 
 DESK_DIR="$(get_desktop_dir || true)"
@@ -426,18 +305,16 @@ fi
 
 if [ "$LANG_CODE" = "fr" ]; then
   printf '\nDerniere etape dans Chrome (10 secondes, une seule fois) :\n'
-  printf '  Pour votre securite, Chrome interdit l injection silencieuse d extensions locales.\n'
   printf '  1. Dans chrome://extensions/, activez "Mode developpeur" (en haut a droite).\n'
   printf '  2. Cliquez sur "Charger l extension non empaquetee" (en haut a gauche).\n'
   printf '  3. Selectionnez (ou faites Ctrl+V) : %s\n\n' "$DEST_EXT_DIR"
-  printf 'Lancez ensuite "Google Photos Plus" depuis votre menu Applications ou votre Bureau !\n\n'
+  printf 'Lancez ensuite "Google Photos Plus" : les mises a jour se feront automatiquement au lancement !\n\n'
 else
   printf '\nFinal step in Chrome (10 seconds, one time only):\n'
-  printf '  Chrome blocks silent third-party extension injection for security.\n'
   printf '  1. In chrome://extensions/, enable "Developer mode" (top-right).\n'
   printf '  2. Click "Load unpacked" (top-left).\n'
   printf '  3. Select (or press Ctrl+V): %s\n\n' "$DEST_EXT_DIR"
-  printf 'Then launch "Google Photos Plus" from your Applications menu or Desktop!\n\n'
+  printf 'Then launch "Google Photos Plus" — updates will install automatically on launch!\n\n'
 fi
 
 if [ "$NO_OPEN" -eq 0 ]; then
@@ -458,11 +335,9 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $ScriptDir = Split-Path -Parent $ScriptPath
-$ScriptName = Split-Path -Leaf $ScriptPath
 $AppName = 'Google Photos Plus'
 $AppUrl = 'https://photos.google.com/'
 $GithubRepo = 'furcy75/Google_Photos_Plus'
-$LatestApi = "https://api.github.com/repos/$GithubRepo/releases/latest"
 $SourceExt = Join-Path $ScriptDir 'extension'
 $SourceIco = Join-Path $ScriptDir 'app.ico'
 $SourcePng = Join-Path $SourceExt 'icons\icon128.png'
@@ -470,27 +345,20 @@ $InstallRoot = Join-Path $env:LOCALAPPDATA 'GooglePhotosPlus'
 $DestExt = Join-Path $InstallRoot 'extension'
 
 $Uninstall = $false
-$Update = ($ScriptName -ieq 'update.cmd')
-$Silent = $false
-$Force = $false
 $NoOpen = $false
 $NoPause = $false
 $Lang = if ((Get-Culture).TwoLetterISOLanguageName -eq 'fr') { 'fr' } else { 'en' }
 
 foreach ($a in $CliArgs) {
     if ($a -eq '--uninstall') { $Uninstall = $true }
-    elseif ($a -eq '--update') { $Update = $true }
-    elseif ($a -eq '--silent') { $Silent = $true; $NoPause = $true }
-    elseif ($a -eq '--force') { $Force = $true }
     elseif ($a -eq '--no-open') { $NoOpen = $true }
     elseif ($a -eq '--no-pause') { $NoPause = $true }
     elseif ($a -eq '--lang=fr') { $Lang = 'fr' }
     elseif ($a -eq '--lang=en') { $Lang = 'en' }
     elseif ($a -eq '-h' -or $a -eq '--help') {
-        Write-Host "$AppName - Zero-Dependency Installer & Updater (Windows & Linux)"
+        Write-Host "$AppName - Zero-Dependency Installer (Windows & Linux)"
         Write-Host "Usage:"
-        Write-Host "  install.cmd              Install or update $AppName from local files"
-        Write-Host "  install.cmd --update     Download & install latest GitHub release"
+        Write-Host "  install.cmd              Install $AppName (with auto-update on launch)"
         Write-Host "  install.cmd --uninstall  Remove installed files and shortcuts"
         Write-Host "  install.cmd --no-open    Do not open chrome://extensions/"
         exit 0
@@ -506,136 +374,6 @@ function Pause-IfNeeded {
             Read-Host "Press Enter to close"
         }
     }
-}
-
-function Parse-Semver([string]$v) {
-    $clean = ($v -replace '^[vV]', '').Trim()
-    $parts = $clean.Split('.')
-    $maj = if ($parts.Length -gt 0 -and $parts[0] -match '^\d+') { [int]$matches[0] } else { 0 }
-    $min = if ($parts.Length -gt 1 -and $parts[1] -match '^\d+') { [int]$matches[0] } else { 0 }
-    $pat = if ($parts.Length -gt 2 -and $parts[2] -match '^\d+') { [int]$matches[0] } else { 0 }
-    return New-Object System.Version($maj, $min, $pat)
-}
-
-# --- WINDOWS AUTO-UPDATE MODE ---
-if ($Update) {
-    if (-not $Silent) {
-        Write-Host ""
-        Write-Host "==========================================================" -ForegroundColor Cyan
-        if ($Lang -eq 'fr') {
-            Write-Host "  Google Photos Plus - Mise a jour automatique (Windows)" -ForegroundColor Cyan
-        } else {
-            Write-Host "  Google Photos Plus - Auto-Updater (Windows)" -ForegroundColor Cyan
-        }
-        Write-Host "==========================================================" -ForegroundColor Cyan
-        Write-Host ""
-    }
-
-    $LocalVerStr = '0.0.0'
-    $LocalManifest = Join-Path $DestExt 'manifest.json'
-    if (Test-Path $LocalManifest) {
-        try {
-            $m = Get-Content -Raw -Encoding UTF8 $LocalManifest | ConvertFrom-Json
-            if ($m.version) { $LocalVerStr = [string]$m.version }
-        } catch {}
-    }
-
-    try {
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        $Headers = @{ 'User-Agent' = 'GooglePhotosPlus-Updater'; 'Accept' = 'application/vnd.github+json' }
-        $Release = Invoke-RestMethod -Uri $LatestApi -Headers $Headers -TimeoutSec 15
-    } catch {
-        if (-not $Silent) {
-            if ($Lang -eq 'fr') {
-                Write-Host "[ERREUR] Impossible de contacter GitHub : $($_.Exception.Message)" -ForegroundColor Red
-            } else {
-                Write-Host "[ERROR] Could not reach GitHub: $($_.Exception.Message)" -ForegroundColor Red
-            }
-            Pause-IfNeeded
-        }
-        exit 1
-    }
-
-    $RemoteVerStr = ([string]$Release.tag_name) -replace '^[vV]', ''
-    $ZipUrl = [string]$Release.zipball_url
-
-    if (-not $RemoteVerStr -or -not $ZipUrl) {
-        if (-not $Silent) {
-            Write-Host "[ERROR] Release metadata incomplete." -ForegroundColor Red
-            Pause-IfNeeded
-        }
-        exit 1
-    }
-
-    $LocalVer = Parse-Semver $LocalVerStr
-    $RemoteVer = Parse-Semver $RemoteVerStr
-
-    if (-not $Force -and $RemoteVer -le $LocalVer) {
-        if (-not $Silent) {
-            if ($Lang -eq 'fr') {
-                Write-Host "[OK] Google Photos Plus est deja a jour (v$LocalVerStr)." -ForegroundColor Green
-            } else {
-                Write-Host "[OK] Google Photos Plus is already up to date (v$LocalVerStr)." -ForegroundColor Green
-            }
-            Pause-IfNeeded
-        }
-        exit 0
-    }
-
-    if (-not $Silent) {
-        if ($Lang -eq 'fr') {
-            Write-Host "[INFO] Telechargement de v$RemoteVerStr (actuelle : v$LocalVerStr)..." -ForegroundColor Yellow
-        } else {
-            Write-Host "[INFO] Downloading v$RemoteVerStr (current: v$LocalVerStr)..." -ForegroundColor Yellow
-        }
-    }
-
-    $TmpDir = Join-Path $env:TEMP ("gpp-update-" + [Guid]::NewGuid().ToString('N'))
-    $ZipFile = Join-Path $TmpDir 'release.zip'
-    $ExtractDir = Join-Path $TmpDir 'extracted'
-    New-Item -ItemType Directory -Force -Path $ExtractDir | Out-Null
-
-    try {
-        Invoke-WebRequest -Uri $ZipUrl -OutFile $ZipFile -Headers $Headers -UseBasicParsing
-        Expand-Archive -Path $ZipFile -DestinationPath $ExtractDir -Force
-
-        $FoundManifest = Get-ChildItem -Path $ExtractDir -Recurse -Filter 'manifest.json' |
-            Where-Object { $_.Directory.Name -eq 'extension' } | Select-Object -First 1
-        if (-not $FoundManifest) {
-            throw "extension\manifest.json not found in release archive."
-        }
-
-        $NewExtDir = $FoundManifest.Directory.FullName
-        $NewRepoDir = $FoundManifest.Directory.Parent.FullName
-
-        New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
-        if (Test-Path $DestExt) {
-            Remove-Item -Recurse -Force $DestExt
-        }
-        Copy-Item -Recurse -Force $NewExtDir $DestExt
-
-        $NewIco = Join-Path $NewRepoDir 'app.ico'
-        if (Test-Path $NewIco) { Copy-Item -Force $NewIco (Join-Path $InstallRoot 'app.ico') }
-        $NewPng = Join-Path $NewExtDir 'icons\icon128.png'
-        if (Test-Path $NewPng) { Copy-Item -Force $NewPng (Join-Path $InstallRoot 'icon128.png') }
-        $NewInst = Join-Path $NewRepoDir 'install.cmd'
-        if (Test-Path $NewInst) { Copy-Item -Force $NewInst (Join-Path $InstallRoot 'update.cmd') }
-
-        if (-not $Silent) {
-            if ($Lang -eq 'fr') {
-                Write-Host "[OK] Google Photos Plus mis a jour vers v$RemoteVerStr !" -ForegroundColor Green
-                Write-Host "[INFO] Cliquez sur 'Recharger' dans Google Photos Plus (ou redemarrez Chrome)." -ForegroundColor White
-            } else {
-                Write-Host "[OK] Google Photos Plus updated to v$RemoteVerStr!" -ForegroundColor Green
-                Write-Host "[INFO] Click 'Reload' in Google Photos Plus (or restart Chrome)." -ForegroundColor White
-            }
-        }
-    } finally {
-        if (Test-Path $TmpDir) { Remove-Item -Recurse -Force $TmpDir -ErrorAction SilentlyContinue }
-    }
-
-    Pause-IfNeeded
-    exit 0
 }
 
 # --- WINDOWS UNINSTALL MODE ---
@@ -725,7 +463,7 @@ if ($Lang -eq 'fr') {
     Write-Host "[OK] Browser detected: $BrowserExe" -ForegroundColor Green
 }
 
-# 1. Copy extension files & self-updater permanently
+# 1. Copy extension files permanently
 New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
 if (Test-Path $DestExt) {
     Remove-Item -Recurse -Force $DestExt
@@ -737,8 +475,8 @@ if (Test-Path $SourceIco) {
 if (Test-Path $SourcePng) {
     Copy-Item -Force $SourcePng (Join-Path $InstallRoot 'icon128.png')
 }
-$UpdateCmdPath = Join-Path $InstallRoot 'update.cmd'
-Copy-Item -Force $ScriptPath $UpdateCmdPath
+$OldUpdateCmd = Join-Path $InstallRoot 'update.cmd'
+if (Test-Path $OldUpdateCmd) { Remove-Item -Force $OldUpdateCmd }
 
 if ($Lang -eq 'fr') {
     Write-Host "[OK] Fichiers de l'extension copies durablement dans :" -ForegroundColor Green
@@ -748,13 +486,74 @@ if ($Lang -eq 'fr') {
     Write-Host "     $DestExt" -ForegroundColor Yellow
 }
 
-# 2. Remove legacy launch.vbs if present
-$OldVbs = Join-Path $InstallRoot 'launch.vbs'
-if (Test-Path $OldVbs) {
-    Remove-Item -Force $OldVbs
+# 2. Generate silent auto-updating launcher (launch.ps1 + pure ASCII no-BOM launch.vbs)
+$EscapedBrowser = $BrowserExe.Replace("'", "''")
+$LaunchPs1Path = Join-Path $InstallRoot 'launch.ps1'
+$LaunchPs1Content = @"
+`$ErrorActionPreference = 'SilentlyContinue'
+`$BrowserExe = '$EscapedBrowser'
+`$AppUrl = '$AppUrl'
+`$InstallRoot = Join-Path `$env:LOCALAPPDATA 'GooglePhotosPlus'
+`$DestExt = Join-Path `$InstallRoot 'extension'
+`$LatestApi = 'https://api.github.com/repos/$GithubRepo/releases/latest'
+
+function Parse-Ver([string]`$v) {
+    `$c = (`$v -replace '^[vV]', '').Trim()
+    `$p = `$c.Split('.')
+    `$a = if (`$p.Length -gt 0 -and `$p[0] -match '^\d+') { [int]`$matches[0] } else { 0 }
+    `$b = if (`$p.Length -gt 1 -and `$p[1] -match '^\d+') { [int]`$matches[0] } else { 0 }
+    `$d = if (`$p.Length -gt 2 -and `$p[2] -match '^\d+') { [int]`$matches[0] } else { 0 }
+    return New-Object System.Version(`$a, `$b, `$d)
 }
 
-# 3. Create Desktop & Start Menu shortcuts (App + Auto-Updater)
+try {
+    `$LocalVerStr = '0.0.0'
+    `$LocalManifest = Join-Path `$DestExt 'manifest.json'
+    if (Test-Path `$LocalManifest) {
+        `$m = Get-Content -Raw -Encoding UTF8 `$LocalManifest | ConvertFrom-Json
+        if (`$m.version) { `$LocalVerStr = [string]`$m.version }
+    }
+
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    `$Headers = @{ 'User-Agent' = 'GooglePhotosPlus'; 'Accept' = 'application/vnd.github+json' }
+    `$Release = Invoke-RestMethod -Uri `$LatestApi -Headers `$Headers -TimeoutSec 3
+    `$RemoteVerStr = ([string]`$Release.tag_name) -replace '^[vV]', ''
+    `$ZipUrl = [string]`$Release.zipball_url
+
+    if (`$RemoteVerStr -and `$ZipUrl -and (Parse-Ver `$RemoteVerStr) -gt (Parse-Ver `$LocalVerStr)) {
+        `$TmpDir = Join-Path `$env:TEMP ('gpp-upd-' + [Guid]::NewGuid().ToString('N'))
+        `$ZipFile = Join-Path `$TmpDir 'release.zip'
+        `$ExtractDir = Join-Path `$TmpDir 'ext'
+        New-Item -ItemType Directory -Force -Path `$ExtractDir | Out-Null
+        try {
+            Invoke-WebRequest -Uri `$ZipUrl -OutFile `$ZipFile -Headers `$Headers -UseBasicParsing -TimeoutSec 15
+            Expand-Archive -Path `$ZipFile -DestinationPath `$ExtractDir -Force
+            `$Found = Get-ChildItem -Path `$ExtractDir -Recurse -Filter 'manifest.json' |
+                Where-Object { `$_.Directory.Name -eq 'extension' } | Select-Object -First 1
+            if (`$Found) {
+                if (Test-Path `$DestExt) { Remove-Item -Recurse -Force `$DestExt }
+                Copy-Item -Recurse -Force `$Found.Directory.FullName `$DestExt
+                `$NewIco = Join-Path `$Found.Directory.Parent.FullName 'app.ico'
+                if (Test-Path `$NewIco) { Copy-Item -Force `$NewIco (Join-Path `$InstallRoot 'app.ico') }
+            }
+        } finally {
+            if (Test-Path `$TmpDir) { Remove-Item -Recurse -Force `$TmpDir }
+        }
+    }
+} catch {}
+
+if (Test-Path `$BrowserExe) {
+    Start-Process -FilePath `$BrowserExe -ArgumentList "--app=`$AppUrl"
+}
+"@
+[System.IO.File]::WriteAllText($LaunchPs1Path, $LaunchPs1Content, (New-Object System.Text.UTF8Encoding($false)))
+
+# Pure 7-bit ASCII VBScript (NO BOM!) so wscript.exe runs launch.ps1 with zero console flash
+$VbsPath = Join-Path $InstallRoot 'launch.vbs'
+$VbsContent = "Option Explicit`r`nDim sh, ps1`r`nSet sh = CreateObject(`"WScript.Shell`")`r`nps1 = sh.ExpandEnvironmentStrings(`"%LOCALAPPDATA%\GooglePhotosPlus\launch.ps1`")`r`nsh.Run `"powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"`"`" & ps1 & `"`"`"`", 0, False`r`n"
+[System.IO.File]::WriteAllText($VbsPath, $VbsContent, [System.Text.Encoding]::ASCII)
+
+# 3. Create Desktop & Start Menu shortcuts (ONLY the main app shortcut; remove any separate updater shortcut)
 $Desktop = [Environment]::GetFolderPath('Desktop')
 $Programs = [Environment]::GetFolderPath('Programs')
 $IconPath = Join-Path $InstallRoot 'app.ico'
@@ -762,9 +561,9 @@ $WshShell = New-Object -ComObject WScript.Shell
 
 foreach ($LnkPath in @((Join-Path $Desktop "$AppName.lnk"), (Join-Path $Programs "$AppName.lnk"))) {
     $Shortcut = $WshShell.CreateShortcut($LnkPath)
-    $Shortcut.TargetPath = $BrowserExe
-    $Shortcut.Arguments = "--app=$AppUrl"
-    $Shortcut.WorkingDirectory = (Split-Path -Parent $BrowserExe)
+    $Shortcut.TargetPath = "$env:SystemRoot\System32\wscript.exe"
+    $Shortcut.Arguments = "`"$VbsPath`""
+    $Shortcut.WorkingDirectory = $InstallRoot
     $Shortcut.Description = $AppName
     if (Test-Path $IconPath) {
         $Shortcut.IconLocation = "$IconPath,0"
@@ -772,24 +571,18 @@ foreach ($LnkPath in @((Join-Path $Desktop "$AppName.lnk"), (Join-Path $Programs
     $Shortcut.Save()
 }
 
-$UpdName = if ($Lang -eq 'fr') { "$AppName - Mettre a jour.lnk" } else { "$AppName - Update.lnk" }
-$UpdShortcut = $WshShell.CreateShortcut((Join-Path $Programs $UpdName))
-$UpdShortcut.TargetPath = "$env:SystemRoot\System32\cmd.exe"
-$UpdShortcut.Arguments = "/c `"`"$UpdateCmdPath`" --update`""
-$UpdShortcut.WorkingDirectory = $InstallRoot
-$UpdShortcut.Description = "Update $AppName from GitHub"
-if (Test-Path $IconPath) {
-    $UpdShortcut.IconLocation = "$IconPath,0"
+@(
+    (Join-Path $Desktop 'Tri Google Photos.lnk'),
+    (Join-Path $Programs "$AppName - Mettre a jour.lnk"),
+    (Join-Path $Programs "$AppName - Update.lnk")
+) | ForEach-Object {
+    if (Test-Path $_) { Remove-Item -Force $_ }
 }
-$UpdShortcut.Save()
-
-$OldDesktop = Join-Path $Desktop 'Tri Google Photos.lnk'
-if (Test-Path $OldDesktop) { Remove-Item -Force $OldDesktop }
 
 if ($Lang -eq 'fr') {
-    Write-Host "[OK] Raccourcis crees (Bureau & Menu Demarrer : App + Mettre a jour)" -ForegroundColor Green
+    Write-Host "[OK] Raccourcis crees (Bureau & Menu Demarrer, mise a jour auto au lancement)" -ForegroundColor Green
 } else {
-    Write-Host "[OK] Shortcuts created (Desktop & Start Menu: App + Update)" -ForegroundColor Green
+    Write-Host "[OK] Shortcuts created (Desktop & Start Menu, auto-updates on launch)" -ForegroundColor Green
 }
 
 # 4. Copy installed extension folder path to clipboard
@@ -807,24 +600,20 @@ try {
 Write-Host ""
 if ($Lang -eq 'fr') {
     Write-Host "Derniere etape dans Chrome (10 secondes, une seule fois) :" -ForegroundColor White
-    Write-Host "  Par securite, Chrome interdit l'injection silencieuse d'extensions locales." -ForegroundColor Gray
     Write-Host "  1. Dans la fenetre chrome://extensions/ qui s'ouvre, activez 'Mode developpeur' (haut droite)." -ForegroundColor White
     Write-Host "  2. Cliquez sur 'Charger l'extension non empaquetee' (haut gauche)." -ForegroundColor White
     Write-Host "  3. Faites Ctrl+V dans la fenetre de selection (le chemin est deja copie !) puis validez." -ForegroundColor White
     Write-Host "     Dossier : $DestExt" -ForegroundColor Yellow
     Write-Host ""
-    Write-Host "Lancez ensuite '$AppName' directement depuis votre Bureau ou le Menu Demarrer !" -ForegroundColor Green
-    Write-Host "(Mises a jour : lancez le raccourci 'Google Photos Plus - Mettre a jour' dans le Menu Demarrer.)" -ForegroundColor Gray
+    Write-Host "Lancez ensuite '$AppName' : les mises a jour se feront automatiquement au lancement !" -ForegroundColor Green
 } else {
     Write-Host "Final step in Chrome (10 seconds, one time only):" -ForegroundColor White
-    Write-Host "  Chrome blocks silent third-party extension injection for security." -ForegroundColor Gray
     Write-Host "  1. In chrome://extensions/, enable 'Developer mode' (top-right)." -ForegroundColor White
     Write-Host "  2. Click 'Load unpacked' (top-left)." -ForegroundColor White
     Write-Host "  3. Press Ctrl+V in the folder picker (the path is already copied!) and confirm." -ForegroundColor White
     Write-Host "     Folder: $DestExt" -ForegroundColor Yellow
     Write-Host ""
-    Write-Host "Then launch '$AppName' directly from your Desktop or Start Menu!" -ForegroundColor Green
-    Write-Host "(Updates: use the 'Google Photos Plus - Update' shortcut in your Start Menu.)" -ForegroundColor Gray
+    Write-Host "Then launch '$AppName' — updates will install automatically on launch!" -ForegroundColor Green
 }
 
 if (-not $NoOpen) {

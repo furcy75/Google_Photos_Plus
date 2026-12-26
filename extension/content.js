@@ -1415,10 +1415,10 @@
     btnPin.addEventListener('click', () => pinManualCheckpoint());
 
     const btnPanel = document.createElement('button');
-    btnPanel.className = 'tgp-btn tgp-btn-icon';
+    btnPanel.className = 'tgp-btn';
     btnPanel.type = 'button';
     btnPanel.title = 'Options, Repères, Reprise & Sauvegarde';
-    btnPanel.textContent = '⚙️';
+    btnPanel.textContent = '⚙️ Options';
     keepFocusOnCanvas(btnPanel);
     btnPanel.addEventListener('click', () => {
       panelOpen = !panelOpen;
@@ -1576,16 +1576,38 @@
 
   function renderPanel() {
     if (!ui.panel) return;
-    if (!panelOpen || !isPhotoView(location.href)) {
+    if (!panelOpen) {
       ui.panel.classList.add('tgp-hidden');
       return;
     }
 
+    const inPhoto = isPhotoView(location.href);
     ui.panel.classList.remove('tgp-hidden');
+    ui.panel.classList.toggle('tgp-panel-grid', !inPhoto);
     ui.panel.textContent = '';
 
-    // Section 0 : Actions rapides sur la photo actuelle
-    if (!isTrashUrl(location.href)) {
+    // En-tête du panneau Options avec bouton fermer
+    const panelHeader = document.createElement('div');
+    panelHeader.className = 'tgp-resume-header';
+    panelHeader.style.marginBottom = '10px';
+    const panelTitle = document.createElement('div');
+    panelTitle.className = 'tgp-resume-title';
+    panelTitle.textContent = '⚙️ Options — Google Photos Plus';
+    const panelClose = document.createElement('button');
+    panelClose.className = 'tgp-close-btn';
+    panelClose.type = 'button';
+    panelClose.title = 'Fermer (Échap)';
+    panelClose.textContent = '×';
+    keepFocusOnCanvas(panelClose);
+    panelClose.addEventListener('click', () => {
+      panelOpen = false;
+      renderPanel();
+    });
+    panelHeader.append(panelTitle, panelClose);
+    ui.panel.appendChild(panelHeader);
+
+    // Section 0 : Actions rapides sur la photo actuelle (uniquement en vue Photo)
+    if (inPhoto && !isTrashUrl(location.href)) {
       const currentId = extractPhotoId(location.href);
       const isBm = isPhotoBookmarked(currentId);
       const isPinned = Boolean(state.manualCheckpoint && state.manualCheckpoint.photoId === currentId);
@@ -1666,30 +1688,32 @@
       secBookmarks.appendChild(emptyBm);
     }
 
-    const bmInputRow = document.createElement('div');
-    bmInputRow.className = 'tgp-bookmark-input-row';
-    const bmInput = document.createElement('input');
-    bmInput.className = 'tgp-bookmark-input';
-    bmInput.type = 'text';
-    bmInput.placeholder = 'Note de repère (ex: À retoucher, Album…)';
-    const bmAddBtn = document.createElement('button');
-    bmAddBtn.className = 'tgp-btn tgp-btn-primary';
-    bmAddBtn.type = 'button';
-    bmAddBtn.textContent = '+ Repère';
-    keepFocusOnCanvas(bmAddBtn);
-    bmAddBtn.addEventListener('click', () => {
-      toggleBookmarkCurrentPhoto(bmInput.value);
-      bmInput.value = '';
-    });
-    bmInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
+    if (inPhoto) {
+      const bmInputRow = document.createElement('div');
+      bmInputRow.className = 'tgp-bookmark-input-row';
+      const bmInput = document.createElement('input');
+      bmInput.className = 'tgp-bookmark-input';
+      bmInput.type = 'text';
+      bmInput.placeholder = 'Note de repère (ex: À retoucher, Album…)';
+      const bmAddBtn = document.createElement('button');
+      bmAddBtn.className = 'tgp-btn tgp-btn-primary';
+      bmAddBtn.type = 'button';
+      bmAddBtn.textContent = '+ Repère';
+      keepFocusOnCanvas(bmAddBtn);
+      bmAddBtn.addEventListener('click', () => {
         toggleBookmarkCurrentPhoto(bmInput.value);
         bmInput.value = '';
-      }
-    });
-    bmInputRow.append(bmInput, bmAddBtn);
-    secBookmarks.appendChild(bmInputRow);
+      });
+      bmInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          toggleBookmarkCurrentPhoto(bmInput.value);
+          bmInput.value = '';
+        }
+      });
+      bmInputRow.append(bmInput, bmAddBtn);
+      secBookmarks.appendChild(bmInputRow);
+    }
     ui.panel.appendChild(secBookmarks);
 
     // Section 2 : Points de reprise du tri
@@ -1955,7 +1979,7 @@
       const updHint = document.createElement('div');
       updHint.className = 'tgp-checkpoint-sub';
       updHint.style.marginTop = '3px';
-      updHint.textContent = 'Lancez le raccourci « Google Photos Plus — Mettre à jour » (ou install.cmd --update) puis cliquez Recharger.';
+      updHint.textContent = 'Elle s\'appliquera automatiquement au prochain lancement de Google Photos Plus (ou cliquez Recharger si déjà téléchargée).';
       updBox.append(updMsg, updHint);
       secUpdate.appendChild(updBox);
     }
@@ -2176,6 +2200,17 @@
       actions.appendChild(pinBtn);
     }
 
+    const gridOptionsBtn = document.createElement('button');
+    gridOptionsBtn.className = 'tgp-btn' + (updateInfo && updateInfo.hasUpdate ? ' tgp-btn-update-dot' : '');
+    gridOptionsBtn.type = 'button';
+    gridOptionsBtn.title = 'Ouvrir les options, repères, sauvegardes et mises à jour';
+    gridOptionsBtn.textContent = '⚙️ Options';
+    gridOptionsBtn.addEventListener('click', () => {
+      panelOpen = !panelOpen;
+      renderPanel();
+    });
+    actions.appendChild(gridOptionsBtn);
+
     ui.resumeCard.appendChild(actions);
 
     const backupRow = document.createElement('div');
@@ -2228,9 +2263,8 @@
       ui.hud.classList.add('tgp-hidden');
       ui.hudMin.classList.add('tgp-hidden');
       ui.verifiedBanner.classList.add('tgp-hidden');
-      ui.panel.classList.add('tgp-hidden');
-      panelOpen = false;
       renderResumeCard();
+      renderPanel();
     }
   }
 

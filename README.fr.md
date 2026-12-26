@@ -6,7 +6,7 @@
 
 **L'outil minimaliste et ultra-rapide pour trier Google Photos sur Windows & Linux.**
 
-[![Version](https://img.shields.io/badge/version-2.1.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.2.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![Manifest V3](https://img.shields.io/badge/Extension%20Chrome-Manifest%20V3-16a34a?style=flat-square)](extension/manifest.json)
 [![Plateformes](https://img.shields.io/badge/plateformes-Windows%20%7C%20Linux-4f46e5?style=flat-square)](#installation-un-seul-fichier-zéro-dépendance)
 [![Dépendances](https://img.shields.io/badge/dépendances-zéro-0ea5e9?style=flat-square)](install.cmd)
@@ -66,7 +66,7 @@ Tous les outils avancés et préférences sont regroupés dans le panneau **`⚙
 - **🔖 Repères indépendants (`B`)** : posez jusqu'à 200 repères avec note optionnelle (ex. *« À retoucher »*, *« Album »*), totalement distincts du tri.
 - **📍 Reprise automatique & Arrêt manuel (`M`)** : mémorise automatiquement la dernière photo consultée, la met en évidence dans la grille, conserve l'historique récent et permet un arrêt manuel.
 - **💾 Sauvegarde & Restauration JSON** : exportez toutes vos données (vérifiées, repères, arrêts, historique, statistiques, réglages) dans un fichier `.json` et réimportez-les à tout moment en **fusion sans perte** (par défaut) ou en remplacement complet.
-- **🔄 Mises à jour automatiques** : vérifie automatiquement les nouvelles releases GitHub toutes les 24 h (désactivable dans `⚙️ Options`), vous prévient directement dans l'interface avec un point bleu sur `⚙️`, installe la nouvelle version en 1 clic via le raccourci **`Google Photos Plus - Mettre à jour`** (`install.cmd --update`) et propose un bouton **`↻ Recharger`** intégré.
+- **🔄 Mise à jour automatique au lancement** : à chaque lancement de **Google Photos Plus**, l'application vérifie silencieusement GitHub (délai max 3 s, ne bloque jamais hors-ligne) et installe automatiquement toute nouvelle version — aucun outil ou raccourci séparé sur le PC ! Affiche aussi le statut et un bouton **`↻ Recharger`** directement dans **`⚙️ Options`**.
 - **🎛️ Options activables / désactivables** :
   - *Suppression directe en 1 clic (sans popup)*
   - *Valider « Vérifié » automatiquement en passant à la suivante (`→` / `Espace`)*
@@ -104,9 +104,9 @@ Ce que fait `install.cmd` automatiquement :
 ## ▶️ Utilisation quotidienne, mise à jour et désinstallation
 
 - **Lancer** : cliquez sur **`Google Photos Plus`** sur votre Bureau ou Menu Démarrer / Applications.
-- **Mettre à jour (automatique / 1 clic)** :
-  - L'extension vous avertit automatiquement dès qu'une nouvelle version est publiée sur GitHub.
-  - Lancez le raccourci **`Google Photos Plus - Mettre à jour`** depuis le Menu Démarrer / Applications (ou `install.cmd --update` / `sh install.cmd --update`) pour télécharger et installer la dernière version automatiquement, puis cliquez sur **`↻ Recharger`** dans Google Photos Plus (ou redémarrez Chrome). Sous Linux, le lancement de l'appli vérifie aussi silencieusement en arrière-plan toutes les 24 h.
+- **Mettre à jour (100 % automatique au lancement)** :
+  - Les mises à jour s'installent **automatiquement à chaque lancement de Google Photos Plus** (Windows & Linux) dès qu'une nouvelle release est publiée sur GitHub.
+  - Depuis **`⚙️ Options`** (visible en vue Grille et en vue Photo), vous pouvez aussi vérifier l'état et cliquer sur **`↻ Recharger`** en 1 clic.
 - **Désinstaller** :
   - Windows : `install.cmd --uninstall`
   - Linux : `sh install.cmd --uninstall`

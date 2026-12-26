@@ -6,7 +6,7 @@
 
 **Ferramenta minimalista e ultrarrápida para organizar o Google Fotos no Windows e Linux.**
 
-[![Version](https://img.shields.io/badge/version-2.1.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.2.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![Manifest V3](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-16a34a?style=flat-square)](extension/manifest.json)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4f46e5?style=flat-square)](#instalação-arquivo-único-zero-dependências)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b?style=flat-square)](LICENSE)
@@ -54,7 +54,7 @@ Organizar milhares de fotos no Google Fotos pelo navegador é demorado: cada exc
 - **🔖 Marcadores independentes (`B`)**: até 200 marcadores com notas personalizadas.
 - **📍 Retomada automática, parada manual (`M`) e histórico**.
 - **💾 Backup e restauração JSON** (mesclagem sem perdas ou substituição completa).
-- **🔄 Atualizações automáticas**: verifica novas releases no GitHub a cada 24 h, inclui atalho de atualização (`install.cmd --update`) e botão integrado **`↻ Recharger`**.
+- **🔄 Atualização automática ao abrir**: verifica novas releases no GitHub ao iniciar o app e atualiza automaticamente, com botão **`↻ Recharger`** em **`⚙️ Options`**.
 - **🎛️ Preferências ajustáveis**: exclusão direta sem pop-up, validação automática ao avançar (`→` / `Espaço`), mostrar data, mostrar faixa verde ou exibir botões extras na barra (desativado por padrão).
 
 ---
