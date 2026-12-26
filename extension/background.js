@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const REPO = 'furcy75/google-photos-plus';
+  const REPO = 'furcy75/Google_Photos_Plus';
   const LATEST_RELEASE_API = `https://api.github.com/repos/${REPO}/releases/latest`;
   const FALLBACK_RELEASES_URL = `https://github.com/${REPO}/releases/latest`;
   const STORAGE_KEY = 'tgp_state_v1';

@@ -16,7 +16,7 @@ set -eu
 
 APP_NAME="Google Photos Plus"
 APP_URL="https://photos.google.com/"
-GITHUB_REPO="furcy75/google-photos-plus"
+GITHUB_REPO="furcy75/Google_Photos_Plus"
 LATEST_API="https://api.github.com/repos/$GITHUB_REPO/releases/latest"
 
 SCRIPT_PATH="$0"
@@ -461,7 +461,7 @@ $ScriptDir = Split-Path -Parent $ScriptPath
 $ScriptName = Split-Path -Leaf $ScriptPath
 $AppName = 'Google Photos Plus'
 $AppUrl = 'https://photos.google.com/'
-$GithubRepo = 'furcy75/google-photos-plus'
+$GithubRepo = 'furcy75/Google_Photos_Plus'
 $LatestApi = "https://api.github.com/repos/$GithubRepo/releases/latest"
 $SourceExt = Join-Path $ScriptDir 'extension'
 $SourceIco = Join-Path $ScriptDir 'app.ico'

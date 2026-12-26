@@ -2091,7 +2091,7 @@
       uOpen.type = 'button';
       uOpen.textContent = 'Voir sur GitHub';
       uOpen.addEventListener('click', () => {
-        window.open(updateInfo.releaseUrl || 'https://github.com/furcy75/google-photos-plus/releases/latest', '_blank', 'noopener');
+        window.open(updateInfo.releaseUrl || 'https://github.com/furcy75/Google_Photos_Plus/releases/latest', '_blank', 'noopener');
       });
 
       const uReload = document.createElement('button');

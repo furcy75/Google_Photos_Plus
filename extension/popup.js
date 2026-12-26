@@ -32,7 +32,7 @@
   let currentAutoUrl = '';
   let currentBookmarkUrl = '';
   let currentPinUrl = '';
-  let latestReleaseUrl = 'https://github.com/furcy75/google-photos-plus/releases/latest';
+  let latestReleaseUrl = 'https://github.com/furcy75/Google_Photos_Plus/releases/latest';
 
   if (appVersionEl && chrome.runtime && chrome.runtime.getManifest) {
     appVersionEl.textContent = `v${chrome.runtime.getManifest().version}`;

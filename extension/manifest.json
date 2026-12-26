@@ -8,7 +8,7 @@
   ],
   "host_permissions": [
     "https://photos.google.com/*",
-    "https://api.github.com/repos/furcy75/google-photos-plus/*"
+    "https://api.github.com/repos/furcy75/Google_Photos_Plus/*"
   ],
   "background": {
     "service_worker": "background.js"
