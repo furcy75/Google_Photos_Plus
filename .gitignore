@@ -1,0 +1,15 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python / temp
+__pycache__/
+*.py[cod]
+
+# User backup exports (never commit personal data)
+google-photos-plus-backup-*.json

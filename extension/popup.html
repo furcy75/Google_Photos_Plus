@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Google Photos Plus</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title">📸 Google Photos Plus</div>
+      <div class="subtitle">Tri rapide · Bandeau Vérifié · Reprise auto</div>
+    </header>
+
+    <section class="card" id="checkpoint-card">
+      <div class="card-label">Dernier point d'arrêt</div>
+      <div class="checkpoint-main" id="cp-label">Chargement…</div>
+      <div class="checkpoint-sub" id="cp-date"></div>
+    </section>
+
+    <div class="actions">
+      <button id="btn-resume" class="btn btn-primary" disabled>
+        ▶ Reprendre là où je me suis arrêté
+      </button>
+      <button id="btn-bookmark" class="btn btn-secondary hidden">
+        🔖 Aller au dernier repère
+      </button>
+      <button id="btn-pin" class="btn btn-secondary hidden">
+        📌 Aller à l'arrêt manuel du tri
+      </button>
+      <button id="btn-open" class="btn btn-ghost">
+        Ouvrir Google Photos
+      </button>
+    </div>
+
+    <section class="stats-row">
+      <div class="stat">
+        <span class="stat-value" id="stat-verified">0</span>
+        <span class="stat-label">Photos vérifiées ✓</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="stat-deleted">0</span>
+        <span class="stat-label">Mises à la corbeille</span>
+      </div>
+    </section>
+
+    <section class="backup-section">
+      <div class="backup-title">💾 Sauvegarde &amp; Restauration</div>
+      <label class="merge-toggle">
+        <input type="checkbox" id="chk-merge" checked>
+        <span>Fusionner à l'import (ne rien écraser)</span>
+      </label>
+      <div class="backup-actions">
+        <button id="btn-export" class="btn btn-ghost btn-small" type="button">⬇ Sauvegarder</button>
+        <button id="btn-import" class="btn btn-ghost btn-small" type="button">⬆ Réimporter</button>
+      </div>
+      <input type="file" id="file-import" accept=".json,application/json" class="hidden">
+      <div id="backup-status" class="backup-status hidden"></div>
+    </section>
+
+    <section class="shortcuts">
+      <div class="shortcuts-title">Raccourcis clavier dans Google Photos</div>
+      <div class="shortcut-grid">
+        <div><kbd>←</kbd> <kbd>→</kbd> Défiler</div>
+        <div><kbd>Suppr</kbd> / <kbd>S</kbd> Supprimer</div>
+        <div><kbd>V</kbd> Valider / Dévalider</div>
+        <div><kbd>F</kbd> Filtre non vérifiées</div>
+        <div><kbd>B</kbd> Repère 🔖</div>
+        <div><kbd>M</kbd> Arrêt manuel 📌</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
